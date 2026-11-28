@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Скачивание файла</title>
+</head>
+<body style="font: 16px Arial, sans-serif; margin: 24px;">
+    <script src="vue.global.js"></script>
+
+    <main id="app">
+        <h1>Скачивание файла</h1>
+        <a v-bind:href="filePath" v-bind:download="downloadName">
+            Скачать файл как {{ downloadName }}
+        </a>
+    </main>
+
+    <script>
+        Vue.createApp({
+            data() {
+                return {
+                    filePath: 'ava.svg',
+                    downloadName: 'kapibara.svg'
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

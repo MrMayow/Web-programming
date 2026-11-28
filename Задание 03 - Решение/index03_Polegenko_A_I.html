@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Выбор объекта</title>
+</head>
+<body style="font: 16px Arial, sans-serif; margin: 24px;">
+    <script src="vue.global.js"></script>
+
+    <main id="app">
+        <h1>Выбор объекта</h1>
+        <div style="display: flex; align-items: flex-start; gap: 16px;">
+            <div>
+                <label for="object">Объект</label><br>
+                <select id="object" v-model="selectedObject" style="font: inherit;">
+                    <option disabled value="">Выберите объект…</option>
+                    <option value="Кошка">Кошка</option>
+                    <option value="Собака">Собака</option>
+                    <option value="Мяч">Мяч</option>
+                    <option value="Смартфон">Смартфон</option>
+                </select>
+            </div>
+            <img v-bind:src="imagePaths[selectedObject]" v-bind:alt="selectedObject"
+                 v-bind:style="{ visibility: selectedObject ? 'visible' : 'hidden' }"
+                 width="240" height="240" style="object-fit: contain; min-width: 0;">
+        </div>
+    </main>
+
+    <script>
+        Vue.createApp({
+            data() {
+                return {
+                    selectedObject: '',
+                    imagePaths: {
+                        'Кошка': 'images/cat.png',
+                        'Собака': 'images/dog.png',
+                        'Мяч': 'images/ball.png',
+                        'Смартфон': 'images/phone.png'
+                    }
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

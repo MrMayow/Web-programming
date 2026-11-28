@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ввод адреса</title>
+</head>
+<body style="font: 16px Arial, sans-serif; margin: 24px;">
+    <script src="vue.global.js"></script>
+
+    <main id="app" style="max-width: 440px;">
+        <h1>Ввод адреса</h1>
+        <label v-if="activeField === 'login'" for="address-part">Login</label>
+        <label v-else for="address-part">Domain</label>
+        <input id="address-part" type="text" v-model.trim="fields[activeField]"
+               v-on:keyup.enter="switchField" style="font: inherit; margin-left: 6px;">
+        <p>Enter переключает поле.</p>
+        <hr>
+        <p v-if="isAddressReady">{{ fields.login }}@{{ fields.domain }}</p>
+    </main>
+
+    <script>
+        Vue.createApp({
+            data() {
+                return {
+                    activeField: 'login',
+                    fields: { login: '', domain: '' }
+                };
+            },
+            computed: {
+                isAddressReady() {
+                    const domain = this.fields.domain;
+                    const parts = domain.split('.');
+                    return this.fields.login !== ''
+                        && parts.length > 1
+                        && !parts.includes('')
+                        && !/\s/.test(domain);
+                }
+            },
+            methods: {
+                switchField() {
+                    const isLogin = this.activeField === 'login';
+                    this.activeField = isLogin ? 'domain' : 'login';
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
