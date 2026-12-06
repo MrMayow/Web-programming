@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Регистрация пользователей</title>
+<style>
+  body { font: 16px Arial, sans-serif; margin: 24px; }
+  table { border-collapse: collapse; max-width: 100%; }
+  th, td { border: 1px solid; padding: 4px; overflow-wrap: anywhere; }
+  label, input { display: block; }
+  label { margin-bottom: 4px; }
+  [v-cloak] { display: none; }
+</style>
+</head>
+<body>
+<main id="app" v-cloak>
+  <h1>Регистрация пользователей</h1>
+  <table>
+    <thead><tr><th scope="col">Фамилия;Имя;Отчество;Телефон</th></tr></thead>
+    <tbody>
+      <tr v-if="users.length === 0"><td>Пока нет зарегистрированных пользователей.</td></tr>
+      <tr v-for="(user, index) in users" v-bind:key="index"><td>{{ user }}</td></tr>
+    </tbody>
+  </table>
+  <form v-on:submit.prevent="addUser">
+    <h2>Новый пользователь</h2>
+    <label>Фамилия<input v-model="form.surname"></label>
+    <label>Имя<input v-model="form.name"></label>
+    <label>Отчество<input v-model="form.patronymic"></label>
+    <label>Телефон<input type="tel" v-model="form.phone"></label>
+    <button type="submit">Добавить</button>
+    <p>Для добавления можно нажать Enter в любом поле.</p>
+    <p v-show="status" role="status">{{ status }}</p>
+  </form>
+</main>
+<script src="./vue.js"></script>
+<script>
+  function emptyForm() {
+    return { surname: '', name: '', patronymic: '', phone: '' };
+  }
+
+  new Vue({
+    el: '#app',
+    data: { users: [], form: emptyForm(), status: '' },
+    methods: {
+      addUser() {
+        const form = this.form;
+        const values = [form.surname, form.name, form.patronymic, form.phone]
+          .map(value => value.trim());
+        if (values.includes('')) {
+          this.status = 'Заполните все четыре поля. Запись не добавлена.';
+          window.alert(this.status);
+          return;
+        }
+        this.users.push(values.join(';'));
+        this.form = emptyForm();
+        this.status = 'Пользователь добавлен.';
+      }
+    }
+  });
+</script>
+</body>
+</html>

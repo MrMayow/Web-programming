@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Жизненный цикл компонента</title>
+<style>
+  body { font: 16px Arial, sans-serif; margin: 24px; }
+  .narrow .metrics span { display: block; }
+  [v-cloak] { display: none; }
+</style>
+</head>
+<body>
+<main id="app" v-cloak>
+  <h1>Жизненный цикл компонента</h1>
+  <label><input type="checkbox" v-model="skipCleanup"> Опыт с ошибкой: пропустить отписку при удалении</label>
+  <p>
+    <button v-on:click="togglePanel">{{ exists ? 'Удалить панель' : 'Создать панель' }}</button>
+    <button v-bind:disabled="!exists" v-on:click="visible = !visible">{{ visible ? 'Скрыть в кэш' : 'Вернуть из кэша' }}</button>
+  </p>
+  <keep-alive v-if="exists">
+    <width-panel v-if="visible"></width-panel>
+  </keep-alive>
+  <p v-show="!exists">Панель удалена. Измените размер окна и проверьте журнал и консоль.</p>
+  <p v-show="exists && !visible">Панель находится в кэше.</p>
+  <section>
+    <h2>Журнал событий</h2>
+    <ol v-bind:start="Math.max(1, log.length - 9)">
+      <li v-for="(line, i) in log.slice(-10)" v-bind:key="i">{{ line }}</li>
+    </ol>
+  </section>
+</main>
+<script type="text/x-template" id="width-template">
+  <section ref="panel" class="panel" v-bind:class="{ narrow: width < 600 }">
+    <h2>Адаптивная панель</h2>
+    <p class="metrics">
+      <span>Ширина окна: <b>{{ width }} px</b></span>
+      <span>Режим: <b>{{ width < 600 ? 'компактный' : 'обычный' }}</b></span>
+    </p>
+    <button v-on:click="testError">Проверить errorCaptured</button>
+  </section>
+</script>
+<script src="./vue.js"></script>
+<script>
+  Vue.component('width-panel', {
+    template: '#width-template',
+    data() { return { width: window.innerWidth }; },
+    methods: {
+      onResize() {
+        if (!this.$refs.panel) {
+          const text = 'Ошибка resize: обработчик вызван после уничтожения панели.';
+          console.error(text);
+          this.$parent.record(text);
+          window.removeEventListener('resize', this.onResize);
+          return;
+        }
+        this.width = window.innerWidth;
+      },
+      testError() { throw new Error('Проверка перехвата ошибки дочернего компонента'); }
+    },
+    beforeCreate: function () { this.$parent.record('beforeCreate - начало создания'); },
+    created: function () { this.$parent.record('created - данные готовы'); },
+    beforeMount: function () { this.$parent.record('beforeMount - начало монтирования'); },
+    mounted: function () {
+      window.addEventListener('resize', this.onResize);
+      this.$parent.record('mounted - подписка на resize');
+    },
+    beforeUpdate: function () { this.$parent.record('beforeUpdate - перед обновлением DOM'); },
+    updated: function () { this.$parent.record('updated - DOM обновлен'); },
+    activated: function () { this.$parent.record('activated - панель активна'); },
+    deactivated: function () { this.$parent.record('deactivated - панель неактивна'); },
+    beforeDestroy: function () {
+      const skip = this.$parent.skipCleanup;
+      if (!skip) window.removeEventListener('resize', this.onResize);
+      this.$parent.record(skip ? 'beforeDestroy - отписка пропущена' : 'beforeDestroy - подписка снята');
+    },
+    destroyed: function () { this.$parent.record('destroyed - компонент уничтожен'); }
+  });
+
+  new Vue({
+    el: '#app',
+    data: { exists: true, visible: true, skipCleanup: false, log: [] },
+    methods: {
+      record(text) { this.log.push(text); },
+      togglePanel() { this.visible = true; this.exists = !this.exists; }
+    },
+    errorCaptured: function (error) {
+      this.record('errorCaptured - ' + error.message);
+      return false;
+    }
+  });
+</script>
+</body>
+</html>

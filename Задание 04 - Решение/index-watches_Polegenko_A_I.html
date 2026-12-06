@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Настройки оформления</title>
+<style>
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: var(--size, 16px) Arial, sans-serif;
+    margin: 24px;
+  }
+  label { display: block; margin-bottom: 4px; }
+  select, button { font-size: inherit; }
+  .sample {
+    background: var(--surface);
+    border-left: 4px solid var(--accent);
+    padding-left: 8px;
+  }
+  [v-cloak] { display: none; }
+</style>
+</head>
+<body>
+<main id="app" v-cloak>
+  <h1>Настройки оформления</h1>
+  <section>
+    <label>Тема
+      <select v-model="settings.theme">
+        <option value="light">Светлая</option><option value="dark">Темная</option>
+      </select>
+    </label>
+    <label>Размер шрифта: {{ settings.fontSize }} px
+      <input type="range" min="12" max="24" step="1" v-model.number="settings.fontSize">
+    </label>
+    <label>Акцентный цвет
+      <input type="color" v-model="settings.accent">
+    </label>
+    <button v-on:click="reset">Сброс</button>
+  </section>
+  <section class="sample">
+    <h2>Образец текста</h2>
+    <p>Линия слева окрашена в выбранный акцентный цвет {{ settings.accent }}.</p>
+  </section>
+  <p role="status">{{ status }}</p>
+</main>
+<script src="./vue.js"></script>
+<script>
+  const storageKey = 'web04-variant3-settings';
+  function defaults() { return { theme: 'light', fontSize: 16, accent: '#21766f' }; }
+
+  function loadSettings() {
+    const base = defaults();
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey)) || {};
+      if (saved.theme === 'dark') base.theme = 'dark';
+      if (Number.isInteger(saved.fontSize) && saved.fontSize >= 12 && saved.fontSize <= 24)
+        base.fontSize = saved.fontSize;
+      if (/^#[0-9a-f]{6}$/i.test(saved.accent)) base.accent = saved.accent;
+    } catch (error) { /* При недоступном хранилище или неверном JSON остаются умолчания. */ }
+    return base;
+  }
+
+  new Vue({
+    el: '#app',
+    data: { settings: loadSettings(), status: '' },
+    watch: {
+      settings: {
+        deep: true,
+        immediate: true,
+        handler: function (value) {
+          const css = document.documentElement.style;
+          const dark = value.theme === 'dark';
+          css.setProperty('--bg', dark ? '#172728' : '#f2f5f5');
+          css.setProperty('--surface', dark ? '#243637' : '#ffffff');
+          css.setProperty('--ink', dark ? '#eff9f7' : '#213c40');
+          css.setProperty('--size', value.fontSize + 'px');
+          css.setProperty('--accent', value.accent);
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(value));
+            this.status = 'Настройки сохранены в этом браузере.';
+          } catch (error) {
+            this.status = 'Хранилище недоступно. Настройки действуют до закрытия страницы.';
+          }
+        }
+      }
+    },
+    methods: {
+      reset() {
+        this.settings = defaults();
+      }
+    }
+  });
+</script>
+</body>
+</html>
