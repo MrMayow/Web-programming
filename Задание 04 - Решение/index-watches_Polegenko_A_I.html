@@ -22,6 +22,7 @@
 </style>
 </head>
 <body>
+<script src="./vue.js"></script>
 <main id="app" v-cloak>
   <h1>Настройки оформления</h1>
   <section>
@@ -44,7 +45,6 @@
   </section>
   <p role="status">{{ status }}</p>
 </main>
-<script src="./vue.js"></script>
 <script>
   const storageKey = 'web04-variant3-settings';
   function defaults() { return { theme: 'light', fontSize: 16, accent: '#21766f' }; }
@@ -86,7 +86,7 @@
       }
     },
     methods: {
-      reset() {
+      reset: function () {
         this.settings = defaults();
       }
     }

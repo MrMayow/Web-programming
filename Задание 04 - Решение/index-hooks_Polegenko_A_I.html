@@ -11,6 +11,7 @@
 </style>
 </head>
 <body>
+<script src="./vue.js"></script>
 <main id="app" v-cloak>
   <h1>Жизненный цикл компонента</h1>
   <label><input type="checkbox" v-model="skipCleanup"> Опыт с ошибкой: пропустить отписку при удалении</label>
@@ -25,8 +26,8 @@
   <p v-show="exists && !visible">Панель находится в кэше.</p>
   <section>
     <h2>Журнал событий</h2>
-    <ol v-bind:start="Math.max(1, log.length - 9)">
-      <li v-for="(line, i) in log.slice(-10)" v-bind:key="i">{{ line }}</li>
+    <ol v-bind:start="Math.max(1, log.length - 14)">
+      <li v-for="(line, i) in log.slice(-15)" v-bind:key="i">{{ line }}</li>
     </ol>
   </section>
 </main>
@@ -40,23 +41,27 @@
     <button v-on:click="testError">Проверить errorCaptured</button>
   </section>
 </script>
-<script src="./vue.js"></script>
 <script>
   Vue.component('width-panel', {
     template: '#width-template',
-    data() { return { width: window.innerWidth }; },
+    data: function () {
+      return { width: window.innerWidth, isActive: true, isDestroyed: false };
+    },
     methods: {
-      onResize() {
-        if (!this.$refs.panel) {
-          const text = 'Ошибка resize: обработчик вызван после уничтожения панели.';
-          console.error(text);
-          this.$parent.record(text);
-          window.removeEventListener('resize', this.onResize);
-          return;
+      onResize: function () {
+        if (!this.isActive && !this.isDestroyed) return;
+        try {
+          const rect = this.$refs.panel.getBoundingClientRect();
+          this.width = window.innerWidth;
+          this.$refs.panel.dataset.panelWidth = Math.round(rect.width);
+        } catch (error) {
+          this.$parent.record('Ошибка resize: ' + error.message);
+          throw error;
         }
-        this.width = window.innerWidth;
       },
-      testError() { throw new Error('Проверка перехвата ошибки дочернего компонента'); }
+      testError: function () {
+        throw new Error('Проверка перехвата ошибки дочернего компонента');
+      }
     },
     beforeCreate: function () { this.$parent.record('beforeCreate - начало создания'); },
     created: function () { this.$parent.record('created - данные готовы'); },
@@ -67,22 +72,32 @@
     },
     beforeUpdate: function () { this.$parent.record('beforeUpdate - перед обновлением DOM'); },
     updated: function () { this.$parent.record('updated - DOM обновлен'); },
-    activated: function () { this.$parent.record('activated - панель активна'); },
-    deactivated: function () { this.$parent.record('deactivated - панель неактивна'); },
+    activated: function () {
+      this.isActive = true;
+      this.width = window.innerWidth;
+      this.$parent.record('activated - панель активна');
+    },
+    deactivated: function () {
+      this.isActive = false;
+      this.$parent.record('deactivated - панель неактивна');
+    },
     beforeDestroy: function () {
       const skip = this.$parent.skipCleanup;
       if (!skip) window.removeEventListener('resize', this.onResize);
       this.$parent.record(skip ? 'beforeDestroy - отписка пропущена' : 'beforeDestroy - подписка снята');
     },
-    destroyed: function () { this.$parent.record('destroyed - компонент уничтожен'); }
+    destroyed: function () {
+      this.isDestroyed = true;
+      this.$parent.record('destroyed - компонент уничтожен');
+    }
   });
 
   new Vue({
     el: '#app',
     data: { exists: true, visible: true, skipCleanup: false, log: [] },
     methods: {
-      record(text) { this.log.push(text); },
-      togglePanel() { this.visible = true; this.exists = !this.exists; }
+      record: function (text) { this.log.push(text); },
+      togglePanel: function () { this.visible = true; this.exists = !this.exists; }
     },
     errorCaptured: function (error) {
       this.record('errorCaptured - ' + error.message);
