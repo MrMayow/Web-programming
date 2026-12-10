@@ -1,0 +1,18 @@
+body { margin: 24px; font: 16px Arial, sans-serif; }
+main { max-width: 760px; }
+
+.tabs, .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs button[aria-current="page"], .total { font-weight: bold; }
+
+label { display: block; margin-top: 8px; }
+input, select, button { font: inherit; max-width: 100%; }
+select, input:not([type="checkbox"]) { display: block; }
+.actions, form > button, .table-wrap { margin-top: 12px; }
+
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid; padding: 4px 8px; text-align: left; }
+
+dl div { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0; }
+dd { margin: 0; }
+.error { color: #900; }
