@@ -913,7 +913,7 @@
         <mxCell id="lane1-lbl" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Times New Roman;fontSize=17;fontColor=#000000;text;strokeColor=none;fillColor=none;rotation=270;" value="Сотрудник">
           <mxGeometry as="geometry" x="-38.0" y="65.0" width="134" height="24" />
         </mxCell>
-        <mxCell id="lane2-lbl" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Times New Roman;fontSize=17;fontColor=#000000;text;strokeColor=none;fillColor=none;rotation=270;" value="Vue / репозиторий">
+        <mxCell id="lane2-lbl" parent="1" vertex="1" style="html=1;whiteSpace=wrap;align=center;verticalAlign=middle;fontFamily=Times New Roman;fontSize=17;fontColor=#000000;text;strokeColor=none;fillColor=none;rotation=270;" value="Vue">
           <mxGeometry as="geometry" x="-299.0" y="460.0" width="656" height="24" />
         </mxCell>
         <mxCell id="st" parent="1" vertex="1" style="html=1;strokeColor=#000000;fillColor=#ffffff;strokeWidth=1.6;shape=ellipse;perimeter=ellipsePerimeter;" value="">
